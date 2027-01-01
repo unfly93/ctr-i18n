@@ -2,6 +2,15 @@
 
 All notable changes to `ctr-i18n` will be documented in this file.
 
+## [1.0.1]
+
+### Added
+- **Layer 3 (`ctr_i18n_c2d`)**: Added `ctr_i18n_c2d_load_font_chain_ex(lang_code, fallback_paths, path_count, out_fallback_index)` so callers can inspect whether the system font (`-1`) or a specific fallback `.bcfnt` (`0..path_count-1`) was loaded (useful for diagnostics and RomFS subset fonts). Existing `ctr_i18n_c2d_load_font_chain()` and `ctr_i18n_c2d_load_font()` remain 100% backwards-compatible wrappers.
+
+### Changed
+- **Layer 1 (`ctr_i18n`)**: Clarified strict RFC 8259 trailing-comma handling comment in `parse_override_stream()` and added a dedicated host unit test.
+- **Examples**: Updated `examples/citro2d_minimal` to demonstrate `ctr_i18n_c2d_load_font_chain_ex()`.
+
 ## [1.0.0]
 
 ### Added

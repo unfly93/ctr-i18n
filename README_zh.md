@@ -190,7 +190,8 @@ printf("%s\n", ctr_i18n_tr(APP_STR_TITLE));
 | 函数 | 说明 |
 | --- | --- |
 | `ctr_i18n_c2d_font_supports_lang(font, code)` | 严格 AND 逻辑探针，同时校验 `alterCharIndex` 与 `0xFFFF`。 |
-| `ctr_i18n_c2d_load_font_chain(code, paths, n)` | 先按主机真实区域加载系统字库（失败退 `CFG_REGION_USA`），探测缺字后再按序加载回退路径，全失败安全返回系统字库。 |
+| `ctr_i18n_c2d_load_font_chain_ex(code, paths, n, &fb_idx)` | 先按主机真实区域加载系统字库（失败退 `CFG_REGION_USA`），探测缺字后再按序加载回退路径，并通过 `fb_idx` 返回实际命中来源（`-1` = 系统字库，`0..n-1` = 命中的回退路径下标）。 |
+| `ctr_i18n_c2d_load_font_chain(code, paths, n)` | `ctr_i18n_c2d_load_font_chain_ex()` 的便捷封装（不关心来源下标时使用）。 |
 | `ctr_i18n_c2d_load_font(code, path)` | 单路径便捷封装。 |
 
 ---

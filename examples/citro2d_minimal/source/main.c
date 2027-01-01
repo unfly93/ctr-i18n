@@ -38,17 +38,18 @@ static void draw_line(C2D_Font font, C2D_TextBuf tbuf, const char* s,
  * 1. Clear C2D_TextBuf BEFORE freeing the old C2D_Font so no cached glyph pointer dangles.
  * 2. Call C2D_FontFree() on the previous font to prevent Linear RAM leaks.
  * 3. Load the new font via ctr_i18n_c2d_load_font_chain(); subsequent frames re-parse text. */
-static C2D_Font reload_smart_font(C2D_Font current, C2D_TextBuf tbuf) {
+static C2D_Font reload_smart_font(C2D_Font current, C2D_TextBuf tbuf, int* out_fb_idx) {
     if (tbuf) {
         C2D_TextBufClear(tbuf);
     }
     if (current) {
         C2D_FontFree(current);
     }
-    return ctr_i18n_c2d_load_font_chain(
+    return ctr_i18n_c2d_load_font_chain_ex(
         ctr_i18n_active_code(),
         k_fallback_fonts,
-        sizeof(k_fallback_fonts) / sizeof(k_fallback_fonts[0]));
+        sizeof(k_fallback_fonts) / sizeof(k_fallback_fonts[0]),
+        out_fb_idx);
 }
 
 int main(void) {
@@ -69,8 +70,9 @@ int main(void) {
     (void)ctr_i18n_set_by_code(sys_lang);
 
     /* 3. Smart font load (probes system font glyphs and walks SD -> RomFS fallback chain) */
-    C2D_Font font = reload_smart_font(NULL, tbuf);
-    bool font_ok = ctr_i18n_c2d_font_supports_lang(font, ctr_i18n_active_code());
+    int font_fb_idx = -1;
+    C2D_Font font = reload_smart_font(NULL, tbuf, &font_fb_idx);
+    bool font_ok = (font_fb_idx >= 0) || ctr_i18n_c2d_font_supports_lang(font, ctr_i18n_active_code());
 
     const u32 col_bg     = C2D_Color32(0x18, 0x1A, 0x20, 0xFF);
     const u32 col_title  = C2D_Color32(0xF5, 0xF5, 0xF7, 0xFF);
@@ -90,8 +92,8 @@ int main(void) {
         }
         if (kDown & KEY_SELECT) {
             (void)ctr_i18n_next_lang();
-            font = reload_smart_font(font, tbuf);
-            font_ok = ctr_i18n_c2d_font_supports_lang(font, ctr_i18n_active_code());
+            font = reload_smart_font(font, tbuf, &font_fb_idx);
+            font_ok = (font_fb_idx >= 0) || ctr_i18n_c2d_font_supports_lang(font, ctr_i18n_active_code());
         }
 
         C2D_TextBufClear(tbuf);

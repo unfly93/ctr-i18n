@@ -191,7 +191,8 @@ printf("%s\n", ctr_i18n_tr(APP_STR_TITLE));
 | Function | Description |
 | --- | --- |
 | `ctr_i18n_c2d_font_supports_lang(font, code)` | Strict AND-logic glyph probe against both `alterCharIndex` and `0xFFFF`. |
-| `ctr_i18n_c2d_load_font_chain(code, paths, n)` | Loads console region system font (`CFGU_SecureInfoGetRegion` -> `CFG_REGION_USA`), probes glyphs, walks fallback paths on miss, never crashes. |
+| `ctr_i18n_c2d_load_font_chain_ex(code, paths, n, &fb_idx)` | Loads console region system font (`CFGU_SecureInfoGetRegion` -> `CFG_REGION_USA`), probes glyphs, walks fallback paths on miss, and reports source via `fb_idx` (`-1` = system font, `0..n-1` = matched fallback path). |
+| `ctr_i18n_c2d_load_font_chain(code, paths, n)` | Convenience wrapper around `ctr_i18n_c2d_load_font_chain_ex()` with `out_fallback_index == NULL`. |
 | `ctr_i18n_c2d_load_font(code, path)` | Single-path wrapper around `ctr_i18n_c2d_load_font_chain()`. |
 
 ---

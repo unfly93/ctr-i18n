@@ -346,6 +346,11 @@ static void test_json_edge_cases_and_pool_overflow(void) {
     ASSERT_STREQ(ctr_i18n_tr(TEST_STR_WELCOME), "Welcome, %s!");
     ASSERT_STREQ(ctr_i18n_tr(TEST_STR_ONLY_EN), "Valid After Bad Entries");
 
+    /* Trailing comma stops cleanly and preserves earlier valid entries */
+    const char trailing_comma[] = "{\"TITLE\":\"Before Comma\",}";
+    ASSERT_EQ_UINT(ctr_i18n_load_override_mem(trailing_comma, sizeof(trailing_comma) - 1u), 1u);
+    ASSERT_STREQ(ctr_i18n_tr(TEST_STR_TITLE), "Before Comma");
+
     /* Pool overflow test: huge UTF-8 string (> CTR_I18N_OVERRIDE_POOL_SIZE) is discarded whole */
     size_t huge_chars = (CTR_I18N_OVERRIDE_POOL_SIZE / 3u) + 100u;
     size_t buf_sz = huge_chars * 3u + 128u;

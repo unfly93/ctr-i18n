@@ -1116,7 +1116,7 @@ static size_t parse_override_stream(JsonReader* jr) {
             jr_skip_ws(jr);
             c = jr_peek(jr);
             if (c == '}') {
-                /* Tolerate trailing comma safely? Better to stop cleanly. */
+                /* Stop cleanly on trailing comma (strict RFC 8259). */
                 break;
             }
         }

@@ -70,9 +70,14 @@ bool ctr_i18n_c2d_font_supports_lang(C2D_Font font, const char* lang_code) {
     return true;
 }
 
-C2D_Font ctr_i18n_c2d_load_font_chain(const char* lang_code,
-                                      const char* const* fallback_paths,
-                                      size_t path_count) {
+C2D_Font ctr_i18n_c2d_load_font_chain_ex(const char* lang_code,
+                                         const char* const* fallback_paths,
+                                         size_t path_count,
+                                         int* out_fallback_index) {
+    if (out_fallback_index) {
+        *out_fallback_index = -1;
+    }
+
     u8 sys_reg = CFG_REGION_USA;
     bool cfgu_ok = R_SUCCEEDED(cfguInit());
     if (cfgu_ok) {
@@ -98,12 +103,21 @@ C2D_Font ctr_i18n_c2d_load_font_chain(const char* lang_code,
                 if (font) {
                     C2D_FontFree(font);
                 }
+                if (out_fallback_index) {
+                    *out_fallback_index = (int)i;
+                }
                 return fallback;
             }
         }
     }
 
     return font;
+}
+
+C2D_Font ctr_i18n_c2d_load_font_chain(const char* lang_code,
+                                      const char* const* fallback_paths,
+                                      size_t path_count) {
+    return ctr_i18n_c2d_load_font_chain_ex(lang_code, fallback_paths, path_count, NULL);
 }
 
 C2D_Font ctr_i18n_c2d_load_font(const char* lang_code, const char* fallback_bcfnt_path) {
