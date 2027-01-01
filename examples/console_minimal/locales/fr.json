@@ -1,6 +1,7 @@
 {
+  "LANG_NATIVE_NAME": "Francais",
   "TITLE": "ctr-i18n Demo Console Minimale",
-  "LANG_INFO": "Langue active : %s (systeme : %s)",
+  "LANG_INFO": "Langue active : %s [%s] (systeme : %s)",
   "GREETING": "Bonjour, developpeur homebrew Nintendo 3DS !",
   "COUNTER_FMT": "Compteur : %u (0x%04lX)",
   "HINT_KEYS": "[SELECT] Changer langue  [A] +1  [START] Quitter",

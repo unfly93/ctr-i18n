@@ -16,7 +16,10 @@ static void redraw_console(const char* sys_lang, unsigned int counter) {
     printf("========================================\n");
     printf("%s\n", ctr_i18n_tr(APP_STR_TITLE));
     printf("========================================\n\n");
-    printf(ctr_i18n_tr(APP_STR_LANG_INFO), ctr_i18n_active_code(), sys_lang);
+    printf(ctr_i18n_tr(APP_STR_LANG_INFO),
+           ctr_i18n_tr(APP_STR_LANG_NATIVE_NAME),
+           ctr_i18n_active_code(),
+           sys_lang);
     printf("\n\n%s\n\n", ctr_i18n_tr(APP_STR_GREETING));
     printf(ctr_i18n_tr(APP_STR_COUNTER_FMT), counter, (unsigned long)counter);
     printf("\n\n----------------------------------------\n");

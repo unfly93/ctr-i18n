@@ -117,6 +117,15 @@ class GenI18nTests(unittest.TestCase):
             self.assertNotEqual(res.returncode, 0)
             self.assertIn("NUL", res.stderr)
 
+    def test_lone_surrogate_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td)
+            (p / "en.json").write_text('{"K": "hi"}', encoding="utf-8")
+            (p / "fr.json").write_text('{"K": "bad\\uD83D"}', encoding="utf-8")
+            res = run_gen("--locales-dir", str(p), "--check")
+            self.assertNotEqual(res.returncode, 0)
+            self.assertIn("surrogate", res.stderr)
+
     def test_emit_charset_dedup_ascii_and_unicode(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             charset_path = Path(td) / "charset.txt"

@@ -311,6 +311,12 @@ static void test_sd_overrides_and_security(void) {
     ASSERT_EQ_UINT(ctr_i18n_load_override("../fr"), 0u);
     ASSERT_EQ_UINT(ctr_i18n_load_override("a/b"), 0u);
     ASSERT_EQ_UINT(ctr_i18n_load_override("a\\b"), 0u);
+    /* Rejected traversal must not wipe active overrides */
+    ASSERT_STREQ(ctr_i18n_tr(TEST_STR_TITLE), "Ola 3DS Brasil");
+
+    /* Whitespace-padded English code works symmetrically with other codes */
+    ASSERT_TRUE(ctr_i18n_set_by_code("  en  "));
+    ASSERT_STREQ(ctr_i18n_active_code(), "en");
 
     unlink(path_zh);
     unlink(path_fr);

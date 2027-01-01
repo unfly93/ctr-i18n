@@ -6,7 +6,6 @@
 
 #include "ctr_i18n.h"
 
-#include <ctype.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -858,11 +857,12 @@ static JsonStrResult jr_read_string(JsonReader* jr, char* dst, size_t dst_cap, s
                     }
                     (void)jr_next(jr);
                     if (jr_peek(jr) != 'u') {
-                        /* Could be another valid escape like \n; mark rejected and handle? No, lone surrogate! */
+                        /* Lone high surrogate followed by another escape sequence */
                         rejected = true;
-                        /* Re-consume or reject whole entry; consume escaped char so quotes stay balanced */
                         int next_esc = jr_next(jr);
-                        if (next_esc < 0) {
+                        if (next_esc != '"' && next_esc != '\\' && next_esc != '/' &&
+                            next_esc != 'b' && next_esc != 'f' && next_esc != 'n' &&
+                            next_esc != 'r' && next_esc != 't') {
                             return STR_SYNTAX;
                         }
                         continue;
@@ -1329,18 +1329,34 @@ bool ctr_i18n_set_by_code(const char* lang_code) {
         return false;
     }
 
-    char norm[CTR_I18N_CODE_MAX];
-    ctr_i18n_normalize_code(lang_code, norm, sizeof(norm));
+    /* Trim ASCII whitespace so e.g. " en " and " zh-CN " behave identically */
+    while (*lang_code == ' ' || *lang_code == '\t' || *lang_code == '\r' || *lang_code == '\n') {
+        ++lang_code;
+    }
+    size_t raw_len = strlen(lang_code);
+    while (raw_len > 0u && (lang_code[raw_len - 1u] == ' ' || lang_code[raw_len - 1u] == '\t' ||
+                            lang_code[raw_len - 1u] == '\r' || lang_code[raw_len - 1u] == '\n')) {
+        --raw_len;
+    }
+    if (raw_len == 0u || raw_len >= CTR_I18N_CODE_MAX) {
+        return false;
+    }
+    char trimmed[CTR_I18N_CODE_MAX];
+    memcpy(trimmed, lang_code, raw_len);
+    trimmed[raw_len] = '\0';
 
-    /* If raw_code was invalid garbage that normalized to "en", only match "en" if raw_code meant English */
+    char norm[CTR_I18N_CODE_MAX];
+    ctr_i18n_normalize_code(trimmed, norm, sizeof(norm));
+
+    /* If trimmed was invalid garbage that normalized to "en", only match "en" if trimmed meant English */
     if (strcmp(norm, "en") == 0) {
-        bool raw_is_en = ascii_streq_ci(lang_code, "en") ||
-                         ascii_streq_ci(lang_code, "en-us") ||
-                         ascii_streq_ci(lang_code, "en_us") ||
-                         ascii_streq_ci(lang_code, "en-gb") ||
-                         ascii_streq_ci(lang_code, "en_gb") ||
-                         ascii_streq_ci(lang_code, "en-au") ||
-                         ascii_streq_ci(lang_code, "en_au");
+        bool raw_is_en = ascii_streq_ci(trimmed, "en") ||
+                         ascii_streq_ci(trimmed, "en-us") ||
+                         ascii_streq_ci(trimmed, "en_us") ||
+                         ascii_streq_ci(trimmed, "en-gb") ||
+                         ascii_streq_ci(trimmed, "en_gb") ||
+                         ascii_streq_ci(trimmed, "en-au") ||
+                         ascii_streq_ci(trimmed, "en_au");
         if (!raw_is_en) {
             return false;
         }
@@ -1402,7 +1418,7 @@ size_t ctr_i18n_load_override(const char* lang_code) {
         return 0u;
     }
     if (strchr(lang_code, '/') != NULL || strchr(lang_code, '\\') != NULL || strstr(lang_code, "..") != NULL) {
-        clear_overrides();
+        /* Reject path traversal without clobbering active overrides */
         return 0u;
     }
     return load_override_file_internal(lang_code);

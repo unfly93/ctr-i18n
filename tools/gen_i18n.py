@@ -237,6 +237,8 @@ def load_locale_json(path: Path) -> Dict[str, str]:
             raise ValueError(f"value for key '{k}' must be a string, got {type(v).__name__}")
         if "\x00" in k or "\x00" in v:
             raise ValueError(f"key '{k}' or its value contains embedded NUL (\\u0000)")
+        if any(0xD800 <= ord(ch) <= 0xDFFF for ch in k) or any(0xD800 <= ord(ch) <= 0xDFFF for ch in v):
+            raise ValueError(f"key '{k}' or its value contains lone UTF-16 surrogate")
         out[k] = v
     return out
 
@@ -542,7 +544,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         return 0
 
     # Generate --out-ids (.h)
-    guard = re.sub(r"[^A-Za-z0-9]", "_", args.out_ids.name).upper()
+    guard = "CTR_I18N_GEN_" + re.sub(r"[^A-Za-z0-9]", "_", args.out_ids.name).upper()
     count_ident = f"{args.prefix}COUNT" if args.prefix else "STR_COUNT"
 
     id_lines: List[str] = [

@@ -1,0 +1,12 @@
+# Changelog
+
+All notable changes to `ctr-i18n` will be documented in this file.
+
+## [1.0.0]
+
+### Added
+- **Layer 1 (`ctr_i18n`)**: Pure ISO C11, zero-malloc, UI-agnostic core engine with O(1) lookup, static-pool (32 KB default) single-pass streaming flat-JSON override loader (UTF-8 BOM, `\uXXXX` + UTF-16 surrogate pairs, rejects `\u0000` and lone surrogates), BCP-47 normalization & safe primary-subtag downgrade (blocking `zh-CN <-> zh-TW` cross-script downgrade), path-traversal protection, and runtime ARM32 `printf` placeholder validator (including POSIX `%1$s` positional args).
+- **Layer 2 (`ctr_i18n_3ds`)**: Optional `libctru` helper with `CFGU_GetSystemLanguage()` -> BCP-47 mapping (`_Static_assert`-verified), user-override resolution, and `ctr_i18n_list_available()` SD card community pack discovery.
+- **Layer 3 (`ctr_i18n_c2d`)**: Optional `citro2d` smart font loader with strict non-JIS-X-0208 AND-logic glyph probing (`alterCharIndex` & `0xFFFF`), console region font loading (`CFGU_SecureInfoGetRegion` -> `CFG_REGION_USA`), and prioritized multi-font fallback chain (`ctr_i18n_c2d_load_font_chain()`).
+- **Build-time Codegen (`tools/gen_i18n.py`)**: Pure Python 3 stdlib generator producing `--out-ids` (`.h` with `extern "C"` guards) and standalone `--out-data` (`.c`), `--check` CI gate mode, identical ARM32 `printf` placeholder validator, and `--emit-charset` for compact RomFS `.bcfnt` subsetting.
+- **Build, CI, & Examples**: `ctr_i18n.mk`, `CMakeLists.txt`, `Makefile`, `crowdin.yml`, `.github/workflows/i18n-check.yml`, `examples/console_minimal`, `examples/citro2d_minimal`, host C11 + C++17 linkage tests, and bilingual documentation (`README.md`, `README_zh.md`).

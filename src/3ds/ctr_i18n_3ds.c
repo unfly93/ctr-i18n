@@ -170,7 +170,7 @@ size_t ctr_i18n_list_available(char out_codes[][CTR_I18N_CODE_MAX], size_t max_c
                     continue;
                 }
                 size_t nlen = strlen(name);
-                if (nlen <= 5u || strcmp(name + nlen - 5u, ".json") != 0) {
+                if (nlen <= 5u || !streq_ci(name + nlen - 5u, ".json")) {
                     continue;
                 }
                 size_t stem_len = nlen - 5u;
