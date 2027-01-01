@@ -1,0 +1,9 @@
+{
+  "TITLE": "こんにちは 3DS",
+  "WELCOME": "ようこそ、%s！",
+  "PROGRESS": "読込 %u%% (%03lX)",
+  "TITLE_ID": "TID: %016llX",
+  "BOUND_FMT": "スロット %2$d に %1$s を設定しました",
+  "DYNAMIC_FMT": "値: %*.*s",
+  "PTR_FMT": "アドレス: %p"
+}

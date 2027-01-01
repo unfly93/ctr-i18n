@@ -1,0 +1,9 @@
+{
+  "LANG_NATIVE_NAME": "简体中文",
+  "TITLE": "ctr-i18n citro2d 多语言示例",
+  "LANG_LINE": "当前语言：%s [%s]（系统：%s）",
+  "GREETING": "系统字库探测 + SD/RomFS 多级回退链！",
+  "FONT_STATUS_OK": "字形探测：完整支持当前语言",
+  "FONT_STATUS_MISS": "字形探测：系统字库缺字（请在 SD 卡放入 ui.bcfnt）",
+  "HINT_KEYS": "[SELECT] 切换语言并重载字库   [START] 退出"
+}

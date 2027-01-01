@@ -1,0 +1,10 @@
+{
+  "TITLE": "Hello 3DS",
+  "WELCOME": "Welcome, %s!",
+  "PROGRESS": "Loaded %u%% (%03lX)",
+  "TITLE_ID": "TID: %016llX",
+  "BOUND_FMT": "Bound %s to slot %d",
+  "DYNAMIC_FMT": "Val: %*.*s",
+  "PTR_FMT": "Addr: %p",
+  "ONLY_EN": "Fallback English Only"
+}

@@ -1,0 +1,10 @@
+{
+  "TITLE": "你好 3DS",
+  "WELCOME": "欢迎，%s！",
+  "PROGRESS": "已加载 %u%% (%X)",
+  "TITLE_ID": "TID：%016llX",
+  "BOUND_FMT": "已将 %1$s 绑定到槽位 %2$d",
+  "DYNAMIC_FMT": "值：%*.*s",
+  "PTR_FMT": "地址：%p",
+  "ONLY_EN": "简体中文已翻译"
+}

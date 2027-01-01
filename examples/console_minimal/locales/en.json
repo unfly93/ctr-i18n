@@ -1,0 +1,8 @@
+{
+  "TITLE": "ctr-i18n Console Minimal Demo",
+  "LANG_INFO": "Active language: %s (system: %s)",
+  "GREETING": "Hello, Nintendo 3DS homebrew developer!",
+  "COUNTER_FMT": "Press count: %u (0x%04lX)",
+  "HINT_KEYS": "[SELECT] Switch language  [A] +1  [START] Exit",
+  "HINT_OVERRIDE": "Drop custom JSON packs into sdmc:/3ds/ctr-i18n-demo/lang/"
+}

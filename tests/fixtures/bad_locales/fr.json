@@ -1,0 +1,3 @@
+{
+  "GREETING": "Bonjour %d, slot %s, id %016llX"
+}

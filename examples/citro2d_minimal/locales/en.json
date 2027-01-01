@@ -1,0 +1,9 @@
+{
+  "LANG_NATIVE_NAME": "English",
+  "TITLE": "ctr-i18n citro2d Demo",
+  "LANG_LINE": "Language: %s [%s]  (System: %s)",
+  "GREETING": "Smart system font + SD/RomFS fallback chain!",
+  "FONT_STATUS_OK": "Glyph probe: OK (system or fallback BCFNT active)",
+  "FONT_STATUS_MISS": "Glyph probe: missing glyphs (place fallback ui.bcfnt on SD)",
+  "HINT_KEYS": "[SELECT] Cycle Language   [START] Exit"
+}

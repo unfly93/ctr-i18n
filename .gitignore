@@ -1,0 +1,9 @@
+build/
+examples/*/build/
+__pycache__/
+*.pyc
+*.o
+*.elf
+*.3dsx
+*.cia
+*.map

@@ -1,0 +1,25 @@
+# Crowdin configuration template for projects using ctr-i18n
+# Place this file in the root of your Nintendo 3DS homebrew repository and
+# adjust the locales path if needed.
+#
+# Docs: https://developer.crowdin.com/configuration-file/
+
+preserve_hierarchy: false
+
+files:
+  - source: /locales/en.json
+    translation: /locales/%locale%.json
+    languages_mapping:
+      locale:
+        zh-CN: zh-CN
+        zh-TW: zh-TW
+        ja: ja
+        fr: fr
+        de: de
+        es-ES: es
+        it: it
+        ko: ko
+        nl: nl
+        pt-PT: pt
+        pt-BR: pt-BR
+        ru: ru

@@ -1,0 +1,9 @@
+{
+  "LANG_NATIVE_NAME": "日本語",
+  "TITLE": "ctr-i18n citro2d デモ",
+  "LANG_LINE": "言語：%s [%s]（本体設定：%s）",
+  "GREETING": "システムフォント検出＋SD/RomFSフォールバック！",
+  "FONT_STATUS_OK": "グリフ検証：正常に表示可能",
+  "FONT_STATUS_MISS": "グリフ検証：一部欠落（SDに ui.bcfnt を配置）",
+  "HINT_KEYS": "[SELECT] 言語切替＆フォント再読込   [START] 終了"
+}
