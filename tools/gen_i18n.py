@@ -355,6 +355,11 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
         help="Fail on missing/empty translations or unknown extra keys in non-fallback locales.",
     )
     parser.add_argument(
+        "--no-printf-check",
+        action="store_true",
+        help="Skip printf placeholder validation (useful for plain static UI strings containing literal '%').",
+    )
+    parser.add_argument(
         "--emit-charset",
         type=Path,
         default=None,
@@ -468,6 +473,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         val = ref_data[k]
         if val == "":
             errors.append(f"{fallback_path.name}: key '{k}' must not be empty")
+            continue
+        if args.no_printf_check:
             continue
         try:
             ref_sigs[k] = parse_printf_signature(val)

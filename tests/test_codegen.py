@@ -148,6 +148,18 @@ class GenI18nTests(unittest.TestCase):
             self.assertEqual(len(body), len(set(body)))
             self.assertEqual(list(body), sorted(body, key=ord))
 
+    def test_no_printf_check_allows_literal_percent(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td)
+            (p / "en.json").write_text(json.dumps({"PCT": "75%", "DELTA": "+10%"}), encoding="utf-8")
+            (p / "zh-TW.json").write_text(json.dumps({"PCT": "75%", "DELTA": "+10%"}), encoding="utf-8")
+            # Default fails on dangling '%'
+            res_fail = run_gen("--locales-dir", str(p), "--check")
+            self.assertNotEqual(res_fail.returncode, 0)
+            # --no-printf-check succeeds cleanly
+            res_ok = run_gen("--locales-dir", str(p), "--check", "--no-printf-check")
+            self.assertEqual(res_ok.returncode, 0, msg=res_ok.stderr)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
