@@ -149,6 +149,37 @@ const char* ctr_i18n_normalize_code(const char* raw_code, char* out, size_t out_
  */
 bool ctr_i18n_fmt_compatible(const char* reference_fmt, const char* candidate_fmt);
 
+/**
+ * Renderer-agnostic glyph-availability callback used by ctr_i18n_font_supports_lang_cb().
+ * Return true iff the target font backend contains a real glyph (not a replacement/missing
+ * glyph) for the given Unicode codepoint.
+ */
+typedef bool (*CtrI18nHasGlyphFn)(uint32_t codepoint, void* user_ctx);
+
+/**
+ * Return the canonical non-JIS-X-0208 probe codepoints required to verify font coverage
+ * for lang_code (aliases normalized internally, e.g. "zh_cn" -> "zh-CN", "zh-HK" -> "zh-TW").
+ *
+ * @param lang_code      BCP-47 language code.
+ * @param out_codepoints Optional output receiving a static array pointer (NULL if count == 0).
+ * @return Number of probe codepoints (0 for languages requiring no special CJK/Cyrillic probe).
+ */
+size_t ctr_i18n_probe_codepoints(const char* lang_code, const uint32_t** out_codepoints);
+
+/**
+ * Renderer-agnostic strict AND-logic font probe for any 3DS font backend
+ * (citro2d C2D_Font, ctr-font12 FNT12, ctr-xfont, or custom citro3d glyph atlases).
+ *
+ * @param lang_code BCP-47 language code (aliases normalized internally).
+ * @param has_glyph Callback checking whether codepoint exists in the caller's font.
+ * @param user_ctx  Opaque pointer forwarded to has_glyph.
+ * @return true if has_glyph is non-NULL and every probe codepoint for lang_code is present
+ *         (or lang_code requires no special probe); false otherwise.
+ */
+bool ctr_i18n_font_supports_lang_cb(const char* lang_code,
+                                    CtrI18nHasGlyphFn has_glyph,
+                                    void* user_ctx);
+
 #ifdef __cplusplus
 }
 #endif

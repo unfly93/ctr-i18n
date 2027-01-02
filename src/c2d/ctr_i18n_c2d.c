@@ -9,9 +9,19 @@
 
 #include <3ds.h>
 #include <stddef.h>
-#include <string.h>
 
-static bool font_has_all_codepoints(C2D_Font font, const u32* cps, size_t count) {
+typedef struct {
+    C2D_Font font;
+    int      alter_char_index;
+} C2dGlyphProbeCtx;
+
+static bool c2d_has_glyph_cb(uint32_t codepoint, void* user_ctx) {
+    const C2dGlyphProbeCtx* ctx = (const C2dGlyphProbeCtx*)user_ctx;
+    int idx = C2D_FontGlyphIndexFromCodePoint(ctx->font, (u32)codepoint);
+    return (idx >= 0 && idx != 0xFFFF && idx != ctx->alter_char_index);
+}
+
+bool ctr_i18n_c2d_font_supports_lang(C2D_Font font, const char* lang_code) {
     if (!font) {
         return false;
     }
@@ -19,55 +29,11 @@ static bool font_has_all_codepoints(C2D_Font font, const u32* cps, size_t count)
     if (!finf) {
         return false;
     }
-    int alter = (int)finf->alterCharIndex;
-    for (size_t i = 0u; i < count; ++i) {
-        int idx = C2D_FontGlyphIndexFromCodePoint(font, cps[i]);
-        if (idx < 0 || idx == 0xFFFF || idx == alter) {
-            return false;
-        }
-    }
-    return true;
-}
-
-bool ctr_i18n_c2d_font_supports_lang(C2D_Font font, const char* lang_code) {
-    if (!font) {
-        return false;
-    }
-
-    char norm[CTR_I18N_CODE_MAX];
-    ctr_i18n_normalize_code(lang_code, norm, sizeof(norm));
-
-    /* Simplified Chinese: strictly outside JIS X 0208 (设 / 这 / 们) */
-    if (strcmp(norm, "zh-CN") == 0) {
-        static const u32 k_zh_cn[] = { 0x8BBEu, 0x8FD9u, 0x4EECu };
-        return font_has_all_codepoints(font, k_zh_cn, sizeof(k_zh_cn) / sizeof(k_zh_cn[0]));
-    }
-
-    /* Traditional Chinese: 嗎 / 們 / 幫 / 檔 (AND-probed; absent on JPN/USA/EUR/CHN/KOR) */
-    if (strcmp(norm, "zh-TW") == 0) {
-        static const u32 k_zh_tw[] = { 0x55CEu, 0x5011u, 0x5E6Bu, 0x6A94u };
-        return font_has_all_codepoints(font, k_zh_tw, sizeof(k_zh_tw) / sizeof(k_zh_tw[0]));
-    }
-
-    /* Korean Hangul: 한 / 글 / 설 */
-    if (strcmp(norm, "ko") == 0) {
-        static const u32 k_ko[] = { 0xD55Cu, 0xAE00u, 0xC124u };
-        return font_has_all_codepoints(font, k_ko, sizeof(k_ko) / sizeof(k_ko[0]));
-    }
-
-    /* Japanese Kana: あ / の / ン */
-    if (strcmp(norm, "ja") == 0) {
-        static const u32 k_ja[] = { 0x3042u, 0x306Eu, 0x30F3u };
-        return font_has_all_codepoints(font, k_ja, sizeof(k_ja) / sizeof(k_ja[0]));
-    }
-
-    /* Cyrillic: Д / Ж / Я */
-    if (strcmp(norm, "ru") == 0) {
-        static const u32 k_ru[] = { 0x0414u, 0x0416u, 0x042Fu };
-        return font_has_all_codepoints(font, k_ru, sizeof(k_ru) / sizeof(k_ru[0]));
-    }
-
-    return true;
+    C2dGlyphProbeCtx ctx = {
+        .font             = font,
+        .alter_char_index = (int)finf->alterCharIndex
+    };
+    return ctr_i18n_font_supports_lang_cb(lang_code, c2d_has_glyph_cb, &ctx);
 }
 
 C2D_Font ctr_i18n_c2d_load_font_chain_ex(const char* lang_code,

@@ -404,6 +404,52 @@ static void test_3ds_cfg_language_mapping(void) {
     ASSERT_STREQ(ctr_i18n_3ds_resolve_lang(NULL, out, sizeof(out)), "en");
 }
 
+typedef struct {
+    const uint32_t* glyphs;
+    size_t          count;
+} MockFont;
+
+static bool mock_has_glyph(uint32_t cp, void* ctx) {
+    const MockFont* f = (const MockFont*)ctx;
+    for (size_t i = 0u; i < f->count; ++i) {
+        if (f->glyphs[i] == cp) {
+            return true;
+        }
+    }
+    return false;
+}
+
+static void test_generic_glyph_probing(void) {
+    const uint32_t* cps = NULL;
+    ASSERT_EQ_UINT(ctr_i18n_probe_codepoints("zh_cn", &cps), 3u);
+    ASSERT_TRUE(cps != NULL && cps[0] == 0x8BBEu && cps[1] == 0x8FD9u && cps[2] == 0x4EECu);
+
+    ASSERT_EQ_UINT(ctr_i18n_probe_codepoints("zh-HK", &cps), 4u);
+    ASSERT_TRUE(cps != NULL && cps[0] == 0x55CEu && cps[3] == 0x6A94u);
+
+    ASSERT_EQ_UINT(ctr_i18n_probe_codepoints("ko", &cps), 3u);
+    ASSERT_EQ_UINT(ctr_i18n_probe_codepoints("ja", &cps), 3u);
+    ASSERT_EQ_UINT(ctr_i18n_probe_codepoints("ru", &cps), 3u);
+
+    cps = (const uint32_t*)0x1;
+    ASSERT_EQ_UINT(ctr_i18n_probe_codepoints("en", &cps), 0u);
+    ASSERT_TRUE(cps == NULL);
+
+    /* NULL callback must always fail safely */
+    ASSERT_TRUE(!ctr_i18n_font_supports_lang_cb("en", NULL, NULL));
+    ASSERT_TRUE(!ctr_i18n_font_supports_lang_cb("zh-CN", NULL, NULL));
+
+    /* Strict AND-logic check: missing even 1 probe codepoint returns false */
+    const uint32_t partial_sc[] = { 0x8BBEu, 0x8FD9u }; /* missing 0x4EEC */
+    const uint32_t full_sc[]    = { 0x8BBEu, 0x8FD9u, 0x4EECu };
+    MockFont mf_partial = { partial_sc, 2u };
+    MockFont mf_full    = { full_sc, 3u };
+    ASSERT_TRUE(!ctr_i18n_font_supports_lang_cb("zh-CN", mock_has_glyph, &mf_partial));
+    ASSERT_TRUE(ctr_i18n_font_supports_lang_cb("zh-CN", mock_has_glyph, &mf_full));
+    ASSERT_TRUE(!ctr_i18n_font_supports_lang_cb("zh-TW", mock_has_glyph, &mf_full));
+    ASSERT_TRUE(ctr_i18n_font_supports_lang_cb("en", mock_has_glyph, &mf_partial));
+}
+
 int main(void) {
     test_init_validation_and_uninit_safety();
     test_builtin_lookup_and_cycling();
@@ -412,6 +458,7 @@ int main(void) {
     test_sd_overrides_and_security();
     test_json_edge_cases_and_pool_overflow();
     test_3ds_cfg_language_mapping();
+    test_generic_glyph_probing();
 
     if (g_failures > 0) {
         fprintf(stderr, "FAILED: %d assertion(s) failed.\n", g_failures);

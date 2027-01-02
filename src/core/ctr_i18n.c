@@ -1433,3 +1433,60 @@ size_t ctr_i18n_load_override_mem(const char* json, size_t len) {
     jr_init_mem(&jr, json, len);
     return parse_override_stream(&jr);
 }
+
+/* =========================================================================
+ * Renderer-Agnostic Language Glyph Probing
+ * ========================================================================= */
+
+size_t ctr_i18n_probe_codepoints(const char* lang_code, const uint32_t** out_codepoints) {
+    static const uint32_t k_zh_cn[] = { 0x8BBEu, 0x8FD9u, 0x4EECu };          /* 设 / 这 / 们 */
+    static const uint32_t k_zh_tw[] = { 0x55CEu, 0x5011u, 0x5E6Bu, 0x6A94u }; /* 嗎 / 們 / 幫 / 檔 */
+    static const uint32_t k_ko[]    = { 0xD55Cu, 0xAE00u, 0xC124u };          /* 한 / 글 / 설 */
+    static const uint32_t k_ja[]    = { 0x3042u, 0x306Eu, 0x30F3u };          /* あ / の / ン */
+    static const uint32_t k_ru[]    = { 0x0414u, 0x0416u, 0x042Fu };          /* Д / Ж / Я */
+
+    char norm[CTR_I18N_CODE_MAX];
+    ctr_i18n_normalize_code(lang_code, norm, sizeof(norm));
+
+    const uint32_t* cps = NULL;
+    size_t count = 0u;
+
+    if (strcmp(norm, "zh-CN") == 0) {
+        cps   = k_zh_cn;
+        count = sizeof(k_zh_cn) / sizeof(k_zh_cn[0]);
+    } else if (strcmp(norm, "zh-TW") == 0) {
+        cps   = k_zh_tw;
+        count = sizeof(k_zh_tw) / sizeof(k_zh_tw[0]);
+    } else if (strcmp(norm, "ko") == 0) {
+        cps   = k_ko;
+        count = sizeof(k_ko) / sizeof(k_ko[0]);
+    } else if (strcmp(norm, "ja") == 0) {
+        cps   = k_ja;
+        count = sizeof(k_ja) / sizeof(k_ja[0]);
+    } else if (strcmp(norm, "ru") == 0) {
+        cps   = k_ru;
+        count = sizeof(k_ru) / sizeof(k_ru[0]);
+    }
+
+    if (out_codepoints) {
+        *out_codepoints = cps;
+    }
+    return count;
+}
+
+bool ctr_i18n_font_supports_lang_cb(const char* lang_code,
+                                    CtrI18nHasGlyphFn has_glyph,
+                                    void* user_ctx) {
+    if (!has_glyph) {
+        return false;
+    }
+
+    const uint32_t* cps = NULL;
+    size_t count = ctr_i18n_probe_codepoints(lang_code, &cps);
+    for (size_t i = 0u; i < count; ++i) {
+        if (!has_glyph(cps[i], user_ctx)) {
+            return false;
+        }
+    }
+    return true;
+}

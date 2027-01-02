@@ -2,6 +2,14 @@
 
 All notable changes to `ctr-i18n` will be documented in this file.
 
+## [1.1.0]
+
+### Added
+- **Layer 1 (`ctr_i18n`)**: Promoted the canonical non-JIS-X-0208 glyph probe table to Layer 1 Core via `ctr_i18n_probe_codepoints()` and renderer-agnostic callback `ctr_i18n_font_supports_lang_cb()`, allowing any font backend (`citro2d`, `ctr-font12`, `ctr-xfont`, custom `citro3d` atlases) to share the exact same strict AND-logic probing without depending on `citro2d`.
+
+### Changed
+- **Layer 3 (`ctr_i18n_c2d`)**: Refactored `ctr_i18n_c2d_font_supports_lang()` to delegate directly to `ctr_i18n_font_supports_lang_cb()`.
+
 ## [1.0.1]
 
 ### Added

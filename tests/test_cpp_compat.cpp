@@ -8,6 +8,7 @@
 #include "ctr_i18n_3ds.h"
 #include "test_i18n_ids.h"
 
+#include <cstdint>
 #include <cstdio>
 #include <cstring>
 
@@ -28,6 +29,16 @@ int main() {
     const std::size_t n = ctr_i18n_list_available(codes, 8u);
     if (n != 3u) {
         std::fprintf(stderr, "C++ FAIL: expected 3 available langs, got %zu\n", n);
+        return 1;
+    }
+    const std::uint32_t* probe_cps = nullptr;
+    if (ctr_i18n_probe_codepoints("zh-CN", &probe_cps) != 3u || !probe_cps) {
+        std::fprintf(stderr, "C++ FAIL: ctr_i18n_probe_codepoints mismatch\n");
+        return 1;
+    }
+    auto always_true = [](std::uint32_t, void*) -> bool { return true; };
+    if (!ctr_i18n_font_supports_lang_cb("zh-TW", always_true, nullptr)) {
+        std::fprintf(stderr, "C++ FAIL: ctr_i18n_font_supports_lang_cb mismatch\n");
         return 1;
     }
     std::printf("CTR-I18N C++ COMPATIBILITY SMOKE TEST PASSED!\n");
